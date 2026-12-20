@@ -1,0 +1,16 @@
+name: MCPGrade drift gate
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  mcpgrade:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Primus19/mcpgrade-cli@main
+        with:
+          config-path: .mcp.json
+          mode: drift-gate
+          pins-path: .mcpgrade-pins.json

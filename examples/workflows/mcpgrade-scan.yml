@@ -1,0 +1,17 @@
+name: MCPGrade
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+  security-events: write
+jobs:
+  mcpgrade:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Primus19/mcpgrade-cli@main
+        with:
+          config-path: .mcp.json
+          sarif: "true"
+          upload-sarif: "true"

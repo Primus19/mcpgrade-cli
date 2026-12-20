@@ -1,0 +1,55 @@
+name: MCPGrade
+description: Scan an MCP config with MCPGrade (OWASP MCP Top 10), fail on critical findings, optionally emit SARIF, or run the drift gate against committed pins.
+author: MCPGrade
+branding:
+  icon: shield
+  color: purple
+inputs:
+  config-path:
+    description: Path to the MCP config JSON file to scan
+    required: true
+  mode:
+    description: '"scan" grades the config and fails on critical findings. "drift-gate" compares the config against the committed pins file and fails on any drift (changed, removed or unpinned server).'
+    required: false
+    default: "scan"
+  pins-path:
+    description: Path to the committed .mcpgrade-pins.json used in drift-gate mode (create it with `node cli.js pin <config>`)
+    required: false
+    default: ".mcpgrade-pins.json"
+  sarif:
+    description: Also write mcpgrade.sarif.json (SARIF 2.1.0) to the workspace (scan mode)
+    required: false
+    default: "false"
+  upload-sarif:
+    description: 'Upload the SARIF file to GitHub Code Scanning so findings appear as code scanning alerts (scan mode, needs sarif: "true" and security-events: write permission)'
+    required: false
+    default: "false"
+outputs:
+  exit-code:
+    description: 'CLI exit code: 0 = no critical findings, 1 = at least one critical finding, 2 = the file is not an MCP config or cannot be parsed. In drift-gate mode: 0 = no drift, 1 = drift, 2 = no pins were found for the config'
+    value: ${{ steps.scan.outputs.code }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: "20"
+    - id: scan
+      shell: bash
+      run: |
+        set +e
+        if [ "${{ inputs.mode }}" = "drift-gate" ]; then
+          node "$GITHUB_ACTION_PATH/cli.js" check "${{ inputs.config-path }}" --pins "${{ inputs.pins-path }}"
+        elif [ "${{ inputs.sarif }}" = "true" ]; then
+          node "$GITHUB_ACTION_PATH/cli.js" scan "${{ inputs.config-path }}" --sarif > mcpgrade.sarif.json
+        else
+          node "$GITHUB_ACTION_PATH/cli.js" scan "${{ inputs.config-path }}"
+        fi
+        code=$?
+        echo "code=$code" >> "$GITHUB_OUTPUT"
+        exit $code
+    - name: Upload SARIF to GitHub Code Scanning
+      if: ${{ inputs.upload-sarif == 'true' && inputs.mode == 'scan' && inputs.sarif == 'true' }}
+      uses: github/codeql-action/upload-sarif@v3
+      with:
+        sarif_file: mcpgrade.sarif.json
