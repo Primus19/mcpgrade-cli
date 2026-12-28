@@ -1,5 +1,5 @@
-name: MCPGrade
-description: Scan an MCP config with MCPGrade (OWASP MCP Top 10), fail on critical findings, optionally emit SARIF, or run the drift gate against committed pins.
+name: MCPGrade Scanner
+description: Scan MCP configs against the OWASP MCP Top 10: fail on critical findings, emit SARIF, or run the drift gate.
 author: MCPGrade
 branding:
   icon: shield
