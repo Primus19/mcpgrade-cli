@@ -63,3 +63,7 @@ Drift-gate mode:
 Note: `examples/vulnerable.json` is the product's labelled test config
 with its fake credential values replaced by placeholders, so this
 public repo carries no key-shaped strings. It still grades F.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
