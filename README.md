@@ -5,7 +5,7 @@ findings, emit SARIF for GitHub Code Scanning, or run the drift gate
 against committed pins. Zero dependencies, Node 20.
 
 This is the public distribution of MCPGrade. The hosted product lives at
-https://web-production-31bf69bd.up.railway.app/ and the product source
+https://mcpgrade.io and the product source
 repository stays private; this repo is synced from it per release and
 carries only the CLI and the Action.
 
